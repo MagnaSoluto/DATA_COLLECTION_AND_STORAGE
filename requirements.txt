@@ -1,0 +1,23 @@
+# Dependências Python para o projeto Apache Iceberg com PySpark
+# Nota: As dependências principais (Spark, Iceberg, PostgreSQL JDBC) são instaladas
+# automaticamente no Dockerfile. Este arquivo lista apenas dependências Python opcionais.
+
+# Manipulação de dados
+pandas>=2.0.0
+
+# Visualização
+matplotlib>=3.7.0
+
+# Integração Spark/Python
+findspark>=1.4.0
+
+# Notebooks (já incluído na imagem base do Jupyter)
+# jupyter>=1.0.0
+# notebook>=6.5.0
+
+# Opcional: Para análise de dados
+numpy>=1.24.0
+
+# Opcional: Para visualizações avançadas
+seaborn>=0.12.0
+

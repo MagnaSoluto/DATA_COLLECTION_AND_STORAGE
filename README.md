@@ -29,6 +29,14 @@ Demonstrar na prática os recursos avançados do Apache Iceberg através de exem
 - **007 - Compactação de Dados**: Otimização de arquivos pequenos
 - **008 - Uso de Metadados e Catálogo**: Governança e monitoramento
 
+### 🎓 **Exercício Prático Final**
+- **exercicio_final.ipynb**: Pipeline completo usando dados reais do ENEM 2023
+  - Implementação de data lake para microdados educacionais
+  - Versionamento completo de dados do ENEM
+  - Schema evolution para evolução de dados educacionais
+  - Integração com PostgreSQL para dados transacionais
+  - Otimização e análise de performance
+
 ## 🏗️ Arquitetura do Ambiente
 
 ```
@@ -42,15 +50,16 @@ Demonstrar na prática os recursos avançados do Apache Iceberg através de exem
                                  │
                     ┌─────────────────────┐
                     │   Docker Network    │
-                    │  (172.16.240.0/24)  │
+                    │  (172.16.241.0/24)  │
                     └─────────────────────┘
 ```
 
 ## 📂 Estrutura do Projeto
 
 ```
-dataqualitySpark/
-├── 📁 notebooks/           # Notebooks da aula
+iceberg-pyspark-mba/
+├── 📁 notebooks/                    # Notebooks da aula
+│   ├── 000 - AnaliseDatasetENEM.ipynb  # Análise inicial do dataset ENEM
 │   ├── 001 - Snapshots e TimeTravel.ipynb
 │   ├── 002 - ParticaoDados.ipynb
 │   ├── 003 - Rollbacks.ipynb
@@ -59,51 +68,76 @@ dataqualitySpark/
 │   ├── 006 - EvolucaoSchema.ipynb
 │   ├── 007 - CompactacaoDados.ipynb
 │   ├── 008 - UsoMetadadosCatalgo.ipynb
-│   ├── data/               # Dados de exemplo
-│   └── spark_config.py     # Configurações do Spark
-├── 📁 data/               # Datasets
-│   └── logistica_raw.csv  # Dataset para exercícios
-├── 📁 db/                 # Banco de dados
-│   └── northwind.sql      # Schema PostgreSQL
-├── 🐳 docker-compose.yml  # Orquestração dos serviços
-├── 🐳 Dockerfile          # Imagem customizada
-├── 📋 exercicio.md        # Exercício prático
-└── 📖 readme.md           # Este arquivo
+│   └── exercicio_final.ipynb        # ⭐ Exercício prático completo (ENEM 2023)
+├── 📁 data/                         # Datasets
+│   └── MICRODADOS_ENEM_2023.parquet # Dataset principal (317 MB - não commitado)
+├── 📁 db/                           # Scripts de banco de dados
+│   └── northwind.sql                # Schema PostgreSQL (Northwind)
+├── 🐳 docker-compose.yml           # Orquestração dos serviços
+├── 🐳 Dockerfile                    # Imagem customizada com Spark + Iceberg
+├── 🚀 start_jupyter.sh              # Script auxiliar para iniciar ambiente
+├── 📋 exercicio.md                  # Descrição do exercício prático
+├── 📖 README.md                      # Este arquivo
+└── 📄 LICENSE                       # Licença MIT
 ```
 
 ## 🚀 Setup e Execução
 
 ### Pré-requisitos
 - [Docker](https://docs.docker.com/get-docker/) 20.10+
-- [Docker Compose](https://docs.docker.com/compose/install/) 2.0+
+- [Docker Compose](https://docs.docker.com/compose/install/) 2.0+ (ou `docker compose` integrado)
 - 8GB RAM disponível
 - 10GB espaço em disco
 
 ### 🔥 Início Rápido
 
-1. **Clone o repositório**:
-   ```bash
-   git clone https://github.com/AleTavares/dataqualitySpark.git
-   cd dataqualitySpark
-   ```
+#### Opção 1: Usando o script auxiliar (Recomendado)
 
-2. **Inicie o ambiente**:
-   ```bash
-   docker-compose up -d --build
-   ```
+```bash
+# Clone o repositório
+git clone git@github.com:MagnaSoluto/DATA_COLLECTION_AND_STORAGE.git
+cd DATA_COLLECTION_AND_STORAGE
 
-3. **Acesse o Jupyter Lab**:
+# Torne o script executável (se necessário)
+chmod +x start_jupyter.sh
+
+# Execute o script
+./start_jupyter.sh
+```
+
+O script irá:
+- Verificar se o Docker está rodando
+- Parar containers existentes
+- Construir e iniciar os containers
+- Exibir informações de acesso
+
+#### Opção 2: Usando Docker Compose diretamente
+
+```bash
+# Clone o repositório
+git clone git@github.com:MagnaSoluto/DATA_COLLECTION_AND_STORAGE.git
+cd DATA_COLLECTION_AND_STORAGE
+
+# Inicie o ambiente
+docker compose up -d --build
+```
+
+### 📝 Acessos
+
+Após iniciar os containers:
+
+1. **Jupyter Lab**:
    ```
-   http://localhost:8888
+   URL: http://localhost:8888
    Token: tavares1234
    ```
 
-4. **Acesse o Spark UI** (opcional):
+2. **Spark UI** (opcional, para monitoramento):
    ```
-   http://localhost:4040
+   URL: http://localhost:4040
    ```
 
-5. **PostgreSQL** (para exercícios de integração):
+3. **PostgreSQL** (para exercícios de integração):
    ```
    Host: localhost
    Port: 2001
@@ -112,9 +146,37 @@ dataqualitySpark/
    Password: postgres
    ```
 
+### 📊 Dataset ENEM 2023
+
+O exercício prático (`exercicio_final.ipynb`) utiliza o dataset **MICRODADOS_ENEM_2023.parquet** que deve estar na pasta `data/`.
+
+**⚠️ Importante**: O arquivo não está commitado no repositório por exceder o limite do GitHub (317 MB). Você precisa:
+
+1. Baixar o arquivo do [portal do INEP](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem)
+2. Colocar o arquivo em `data/MICRODADOS_ENEM_2023.parquet`
+3. Ou usar uma amostra menor do dataset para testes
+
 ### 🛑 Parar o ambiente
+
 ```bash
-docker-compose down
+# Usando Docker Compose
+docker compose down
+
+# Ou usando o script (se adicionar funcionalidade de parar)
+docker compose down
+```
+
+### 🔍 Ver logs dos containers
+
+```bash
+# Logs de todos os serviços
+docker compose logs -f
+
+# Logs apenas do Jupyter/Spark
+docker compose logs -f pyspark-aula
+
+# Logs apenas do PostgreSQL
+docker compose logs -f postgres_erp
 ```
 
 ## 🎓 Roteiro de Estudos
@@ -154,10 +216,20 @@ docker-compose down
    - Explore metadados ricos
    - Implemente governança
 
-### **Parte 4: Exercício Prático (30 min)**
-9. Complete o `exercicio.md`
-   - Aplique todos os conceitos aprendidos
-   - Desenvolva pipeline completo
+### **Parte 4: Exercício Prático Completo (90 min)**
+9. Execute `exercicio_final.ipynb` ⭐
+   - **Cenário**: Implementar data lake para microdados do ENEM 2023
+   - **Objetivo**: Aplicar todos os conceitos aprendidos em um pipeline completo
+   - **Dataset**: MICRODADOS_ENEM_2023.parquet (dados reais do INEP)
+   - **Tarefas**:
+     - Setup do ambiente Spark com Iceberg
+     - Criação de tabela particionada
+     - Versionamento e time travel
+     - Schema evolution
+     - Operações ACID e MERGE
+     - Otimização e compactação
+     - Integração com PostgreSQL
+     - Análise de metadados
 
 ## 🔧 Tecnologias Utilizadas
 
@@ -169,6 +241,16 @@ docker-compose down
 | **Python** | 3.11 | Linguagem principal |
 | **Jupyter Lab** | Latest | Ambiente de desenvolvimento |
 | **Docker** | 20.10+ | Containerização |
+
+## 📦 Dependências
+
+As dependências são gerenciadas automaticamente pelo Dockerfile. Os principais pacotes Python instalados são:
+
+- `pandas` - Manipulação de dados
+- `matplotlib` - Visualização
+- `findspark` - Integração Spark/Python
+
+As bibliotecas Java (Spark, Iceberg, PostgreSQL JDBC) são baixadas e configuradas automaticamente durante o build da imagem Docker.
 
 ## 🎯 Diferenciais do Apache Iceberg
 
@@ -190,6 +272,47 @@ docker-compose down
 - **Analytics**: Consultas históricas e auditoria
 - **Machine Learning**: Datasets versionados e reproduzíveis
 - **Compliance**: Rastreabilidade e auditoria completa
+- **Dados Educacionais**: Versionamento de microdados do ENEM para análises históricas
+
+## 🐛 Troubleshooting
+
+### Problema: Container não inicia
+```bash
+# Verifique os logs
+docker compose logs pyspark-aula
+
+# Verifique se as portas estão disponíveis
+lsof -i :8888
+lsof -i :4040
+```
+
+### Problema: Erro ao ler arquivo Parquet
+- Verifique se o arquivo `data/MICRODADOS_ENEM_2023.parquet` existe
+- Verifique permissões: `ls -la data/`
+- Verifique se o volume está montado corretamente no container
+
+### Problema: Erro de conexão com PostgreSQL
+```bash
+# Verifique se o container está rodando
+docker compose ps
+
+# Teste a conexão
+docker compose exec postgres_erp psql -U postgres -d northwind
+```
+
+### Problema: Memória insuficiente
+- Aumente a memória do Docker Desktop
+- Ajuste `SPARK_DRIVER_MEMORY` e `SPARK_EXECUTOR_MEMORY` no `docker-compose.yml`
+
+## 📝 Notas Importantes
+
+1. **Dataset ENEM**: O arquivo `MICRODADOS_ENEM_2023.parquet` não está no repositório devido ao tamanho (317 MB). Você precisa baixá-lo separadamente.
+
+2. **Warehouse**: Os dados do Iceberg são armazenados em `/home/tavares/warehouse` dentro do container. Este diretório não é persistido entre execuções (a menos que você adicione um volume).
+
+3. **PostgreSQL**: O banco Northwind é inicializado automaticamente a partir do script `db/northwind.sql` na primeira execução.
+
+4. **Token Jupyter**: O token padrão é `tavares1234`. Para segurança em produção, altere no `docker-compose.yml`.
 
 ## 🤝 Contribuições
 
@@ -202,7 +325,7 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 ## 📞 Suporte
 
 Para dúvidas sobre o conteúdo da aula:
-- Abra uma [issue](https://github.com/AleTavares/dataqualitySpark/issues)
+- Abra uma [issue](https://github.com/MagnaSoluto/DATA_COLLECTION_AND_STORAGE/issues)
 - Entre em contato durante a aula
 
 ---
